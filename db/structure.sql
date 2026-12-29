@@ -1,4 +1,4 @@
-\restrict Jg5FWZuHwaUkULT40HhiWHcDnECk4K5X5U08yYGoPmly9u5TLqW9S55LqmGJ9k9
+\restrict 60Axbg3GJaj3E4tn8JMRvadhk06sE9w8eJz6usFlYjsPKchqkhitBUZuC7SyMii
 
 -- Dumped from database version 18.7 (Homebrew)
 -- Dumped by pg_dump version 18.7 (Homebrew)
@@ -57,6 +57,7 @@ CREATE TABLE public.campsites (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     location public.geography(Point,4326) GENERATED ALWAYS AS ((public.st_setsrid(public.st_makepoint(longitude, latitude), 4326))::public.geography) STORED NOT NULL,
+    image_url character varying(255),
     CONSTRAINT latitude_range CHECK (((latitude >= ('-90'::integer)::double precision) AND (latitude <= (90)::double precision))),
     CONSTRAINT longitude_range CHECK (((longitude >= ('-180'::integer)::double precision) AND (longitude <= (180)::double precision)))
 );
@@ -197,11 +198,12 @@ CREATE INDEX index_trips_on_rating ON public.trips USING btree (rating);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Jg5FWZuHwaUkULT40HhiWHcDnECk4K5X5U08yYGoPmly9u5TLqW9S55LqmGJ9k9
+\unrestrict 60Axbg3GJaj3E4tn8JMRvadhk06sE9w8eJz6usFlYjsPKchqkhitBUZuC7SyMii
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261229120000'),
 ('20261229100000'),
 ('20260323151459');
 

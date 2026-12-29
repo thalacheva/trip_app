@@ -5,7 +5,8 @@ RSpec.describe "Api::V1::Campsites", type: :request do
 
     before do
       Campsite.create!(name: "Plovdiv", latitude: 42.1354, longitude: 24.7453)
-      Campsite.create!(name: "Vitosha", latitude: 42.5833, longitude: 23.2667)
+      Campsite.create!(name: "Vitosha", latitude: 42.5833, longitude: 23.2667,
+                       image_url: "https://example.com/vitosha.jpg")
       Campsite.create!(name: "Varna", latitude: 43.2141, longitude: 27.9147)
     end
 
@@ -15,7 +16,9 @@ RSpec.describe "Api::V1::Campsites", type: :request do
       expect(response).to have_http_status(:ok)
       data = response.parsed_body["data"]
       expect(data.map { |row| row["name"] }).to eq(%w[Vitosha Plovdiv Varna])
-      expect(data.first).to include("id", "name", "latitude" => 42.5833, "longitude" => 23.2667)
+      expect(data.first).to include("id", "name", "latitude" => 42.5833, "longitude" => 23.2667,
+                                    "image_url" => "https://example.com/vitosha.jpg")
+      expect(data.second).to include("image_url" => nil)
       expect(data.first["distance_meters"]).to be_within(500).of(13_500)
       expect(data.first).not_to have_key("location")
     end

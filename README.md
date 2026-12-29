@@ -138,6 +138,7 @@ Returns the campsites closest to a point, nearest first. Use it while planning a
     {
       "id": 1,
       "name": "Mather Campground",
+      "image_url": "https://example.com/photo.jpg",
       "latitude": 36.0497,
       "longitude": -112.1213,
       "distance_meters": 1240
@@ -148,7 +149,23 @@ Returns the campsites closest to a point, nearest first. Use it while planning a
 
 - **Invalid or missing parameters:** `400 Bad Request` with `{ "errors": { "param": ["message"] } }`.
 
+`image_url` is `null` for campsites without a photo.
+
 Distances are calculated on the sphere in metres. Campsites store `latitude` and `longitude`; PostgreSQL generates a `geography(Point, 4326)` column `location` from them, indexed with GiST. The search orders by the `<->` operator and filters the radius with `ST_DWithin`, so both use the index.
+
+## Frontend
+
+A small **React** app (Vite) in `frontend/` that uses the API: it lists, filters and opens trips, adds a trip, and searches for the nearest campsites.
+
+Requires **Node.js** 20.19+.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` with the Rails server running. The dev server forwards `/api` requests to `http://localhost:3000`; set `API_URL` to point it at a different address.
 
 ## Tests
 

@@ -10,6 +10,9 @@ class Campsite < ApplicationRecord
                        numericality: { greater_than_or_equal_to: -90, less_than_or_equal_to: 90 }
   validates :longitude, presence: true,
                         numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }
+  validates :image_url, length: { maximum: 255 },
+                        format: { with: /\A#{URI.regexp(%w[http https])}\z/, message: "is not a valid URL" },
+                        allow_blank: true
 
   # Orders by distance with the KNN operator (<->), which lets PostgreSQL walk the
   # GiST index in order of proximity. Each record gets a `distance_meters` attribute.

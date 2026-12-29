@@ -19,6 +19,20 @@ RSpec.describe Campsite, type: :model do
     it "is invalid with a longitude out of range" do
       expect(Campsite.new(name: "Camp", latitude: lat, longitude: 181)).to be_invalid
     end
+
+    it "is valid with an image URL" do
+      campsite = Campsite.new(name: "Camp", latitude: lat, longitude: lng,
+                              image_url: "https://example.com/photo.jpg")
+
+      expect(campsite).to be_valid
+    end
+
+    it "is invalid with an image URL that is not a URL" do
+      campsite = Campsite.new(name: "Camp", latitude: lat, longitude: lng, image_url: "not a url")
+
+      expect(campsite).to be_invalid
+      expect(campsite.errors[:image_url]).to eq(["is not a valid URL"])
+    end
   end
 
   describe "scopes" do

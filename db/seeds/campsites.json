@@ -1,16 +1,16 @@
 {
   "campsites": [
-    { "name": "Mather Campground", "latitude": 36.0497, "longitude": -112.1213 },
-    { "name": "Desert View Campground", "latitude": 36.0403, "longitude": -111.8262 },
-    { "name": "Jumbo Rocks Campground", "latitude": 33.9917, "longitude": -116.0619 },
-    { "name": "Hidden Valley Campground", "latitude": 34.0170, "longitude": -116.1622 },
-    { "name": "Horsethief Lake Campground", "latitude": 43.8936, "longitude": -103.4822 },
-    { "name": "Belle Fourche River Campground", "latitude": 44.5822, "longitude": -104.7067 },
-    { "name": "Mazama Campground", "latitude": 42.8669, "longitude": -122.1669 },
-    { "name": "Lodgepole Campground", "latitude": 36.6047, "longitude": -118.7258 },
-    { "name": "North Campground", "latitude": 37.6367, "longitude": -112.1653 },
-    { "name": "Sunset Campground", "latitude": 37.6222, "longitude": -112.1731 },
-    { "name": "Devils Garden Campground", "latitude": 38.7767, "longitude": -109.5886 },
-    { "name": "Stateline Campground", "latitude": 37.0011, "longitude": -112.0356 }
+    {"name": "Mather Campground", "latitude": 36.0497, "longitude": -112.1213, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/D0422_Grand_Canyon_Campsite_at_Mather_Campground_(4691256776).jpg?width=640"},
+    {"name": "Desert View Campground", "latitude": 36.0403, "longitude": -111.8262, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Grand_Canyon_Desert_View_Campground_03461_(5671274302).jpg?width=640"},
+    {"name": "Jumbo Rocks Campground", "latitude": 33.9917, "longitude": -116.0619, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jumbo_Rocks_Campground_in_Joshua_Tree_National_Park_-_01.jpg?width=640"},
+    {"name": "Hidden Valley Campground", "latitude": 34.017, "longitude": -116.1622, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Campsite_at_Hidden_Valley_Campground_(36811331483).jpg?width=640"},
+    {"name": "Horsethief Lake Campground", "latitude": 43.8936, "longitude": -103.4822, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Peter_Norbeck_Scenic_Byway_-_Horsethief_Lake_Campground_-_NARA_-_7721029.jpg?width=640"},
+    {"name": "Belle Fourche River Campground", "latitude": 44.5822, "longitude": -104.7067},
+    {"name": "Mazama Campground", "latitude": 42.8669, "longitude": -122.1669},
+    {"name": "Lodgepole Campground", "latitude": 36.6047, "longitude": -118.7258, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Entrance_to_Lodgepole_Campground_(f0cbf45d-1dd8-b71b-0b73-460acb7ce180).jpg?width=640"},
+    {"name": "North Campground", "latitude": 37.6367, "longitude": -112.1653},
+    {"name": "Sunset Campground", "latitude": 37.6222, "longitude": -112.1731, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Snow_at_Sunset_Campground_-_Bryce_Canyon_National_Park_-_Utah_(52780316496).jpg?width=640"},
+    {"name": "Devils Garden Campground", "latitude": 38.7767, "longitude": -109.5886, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/View_of_Devils_Garden_Campground_from_the_southeast,_Arches_National_Park,_2005.jpg?width=640"},
+    {"name": "Stateline Campground", "latitude": 37.0011, "longitude": -112.0356, "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Stateline_Campground_Amenities_(34568711204).jpg?width=640"}
   ]
 }

@@ -27,5 +27,8 @@ module TripApp
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # schema.rb cannot represent the PostGIS geography column on campsites.
+    config.active_record.schema_format = :sql
   end
 end

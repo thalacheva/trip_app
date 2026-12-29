@@ -13,3 +13,15 @@ trips['trips'].each do |trip|
 end
 
 puts "Seeded #{Trip.count} trips successfully"
+
+campsites = JSON.parse(File.read('db/seeds/campsites.json'))
+
+campsites['campsites'].each do |campsite|
+  Campsite.create!(
+    name: campsite['name'],
+    latitude: campsite['latitude'],
+    longitude: campsite['longitude']
+  )
+end
+
+puts "Seeded #{Campsite.count} campsites successfully"

@@ -2,6 +2,9 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :trips, only: [:index, :show, :create]
+      resources :campsites, only: [] do
+        get :nearest, on: :collection
+      end
     end
   end
 

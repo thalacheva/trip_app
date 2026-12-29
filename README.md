@@ -1,11 +1,12 @@
 # Trip App
 
-A Rails **API-only** service that exposes **REST JSON** endpoints for managing **trips** (destinations with descriptions, images, and ratings). It uses **PostgreSQL**, **Kaminari** for pagination, and **Active Model Serializers** for response shaping on single-trip actions.
+A Rails **API-only** service that exposes **REST JSON** endpoints for managing **trips** (destinations with descriptions, images, and ratings) and finding the nearest **campsites** to a point. It uses **PostgreSQL** with **PostGIS**, **Kaminari** for pagination, and **Active Model Serializers** for response shaping on single-trip actions.
 
 ## Requirements
 
 - **Ruby** 3.2.7 (see `.ruby-version`)
-- **PostgreSQL** 9.3+
+- **PostgreSQL** with the **PostGIS** extension available (`brew install postgis` on macOS). The migrations enable it, so the database role must be allowed to create extensions.
+- `pg_dump` on the `PATH`, because the schema is kept in `db/structure.sql`
 - **Bundler**
 
 ## Setup
@@ -23,7 +24,7 @@ bin/rails db:create
 bin/rails db:migrate
 ```
 
-Optional sample data from `db/seeds/trips.json`:
+Optional sample data from `db/seeds/trips.json` and `db/seeds/campsites.json`:
 
 ```bash
 bin/rails db:seed
@@ -113,6 +114,41 @@ Returns one trip with all attributes serialized (including `long_description`).
 - **Validation errors:** `422 Unprocessable Content` with `{ "errors": { "field": ["message"] } }`.
 
 **Constraints (application / DB):** `name` is unique; `rating` must be **1–5**; `image_url` must look like a valid URI.
+
+### Nearest campsites
+
+`GET /api/v1/campsites/nearest`
+
+Returns the campsites closest to a point, nearest first. Use it while planning a trip to find places to stay around a destination.
+
+**Query parameters**
+
+| Parameter   | Description                                                            |
+| ----------- | ---------------------------------------------------------------------- |
+| `lat`       | **Required.** Latitude of the point, from -90 to 90.                   |
+| `lng`       | **Required.** Longitude of the point, from -180 to 180.                |
+| `limit`     | Number of campsites to return (default **10**, maximum **50**).        |
+| `radius_km` | Only campsites within this many kilometres of the point.               |
+
+**Response shape**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Mather Campground",
+      "latitude": 36.0497,
+      "longitude": -112.1213,
+      "distance_meters": 1240
+    }
+  ]
+}
+```
+
+- **Invalid or missing parameters:** `400 Bad Request` with `{ "errors": { "param": ["message"] } }`.
+
+Distances are calculated on the sphere in metres. Campsites store `latitude` and `longitude`; PostgreSQL generates a `geography(Point, 4326)` column `location` from them, indexed with GiST. The search orders by the `<->` operator and filters the radius with `ST_DWithin`, so both use the index.
 
 ## Tests
 

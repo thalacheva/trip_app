@@ -2,7 +2,24 @@ import { useState } from "react";
 import { createTrip } from "./api.js";
 import FieldErrors from "./FieldErrors.jsx";
 
-const EMPTY = { name: "", image_url: "", short_description: "", long_description: "", rating: 5 };
+const EMPTY = {
+  name: "",
+  image_url: "",
+  short_description: "",
+  long_description: "",
+  rating: 5,
+  start_latitude: "",
+  start_longitude: "",
+  end_latitude: "",
+  end_longitude: "",
+};
+
+const ROUTE_FIELDS = [
+  { key: "start_latitude", label: "Start latitude", limit: 90 },
+  { key: "start_longitude", label: "Start longitude", limit: 180 },
+  { key: "end_latitude", label: "End latitude", limit: 90 },
+  { key: "end_longitude", label: "End longitude", limit: 180 },
+];
 
 export default function NewTrip({ onCreated }) {
   const [trip, setTrip] = useState(EMPTY);
@@ -14,7 +31,11 @@ export default function NewTrip({ onCreated }) {
   const submit = (event) => {
     event.preventDefault();
     setSaving(true);
-    createTrip({ ...trip, rating: Number(trip.rating) })
+    // Empty route fields are sent as null, so a trip can be saved without a route.
+    const route = Object.fromEntries(
+      ROUTE_FIELDS.map(({ key }) => [key, trip[key] === "" ? null : Number(trip[key])])
+    );
+    createTrip({ ...trip, ...route, rating: Number(trip.rating) })
       .then(onCreated)
       .catch(setError)
       .finally(() => setSaving(false));
@@ -46,6 +67,18 @@ export default function NewTrip({ onCreated }) {
           ))}
         </select>
       </label>
+
+      <fieldset>
+        <legend>Route (optional)</legend>
+        <div className="route-fields">
+          {ROUTE_FIELDS.map(({ key, label, limit }) => (
+            <label key={key}>
+              {label}
+              <input type="number" step="any" min={-limit} max={limit} value={trip[key]} onChange={update(key)} />
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <FieldErrors error={error} />
 

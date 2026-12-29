@@ -74,3 +74,10 @@ p.error { padding-left: 14px; }
 .popup { display: flex; flex-direction: column; gap: 4px; font-family: inherit; }
 .popup img { width: 220px; height: 130px; margin-bottom: 4px; border-radius: 6px; object-fit: cover; background: var(--border); }
 .popup span { color: var(--muted); }
+
+.route-summary { margin: 0 0 9px; }
+
+fieldset { margin: 0; padding: 12px 14px 14px; border: 1px solid var(--border); border-radius: 8px; }
+legend { padding: 0 6px; font-size: 0.85rem; color: var(--muted); }
+.route-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.route-fields input { width: 100%; }

@@ -1,15 +1,17 @@
 module Api::V1
   class TripsController < ApplicationController
+    LIST_ATTRIBUTES = [:id, :name, :image_url, :short_description, :rating, *Trip::ROUTE_ATTRIBUTES].freeze
+
     def index
       @trips = Trip.search_by_name(params[:search])
         .with_min_rating(params[:min_rating])
         .order_by(params[:sort])
         .page(params[:page])
         .per(params[:per_page] || 10)
-        .select(:id, :name, :image_url, :short_description, :rating)
+        .select(*LIST_ATTRIBUTES)
 
       render json: {
-        data: @trips.as_json(only: [:id, :name, :image_url, :short_description, :rating]),
+        data: @trips.as_json(only: LIST_ATTRIBUTES),
         meta: {
           current_page: @trips.current_page,
           total_pages: @trips.total_pages,
@@ -38,7 +40,8 @@ module Api::V1
     private
 
     def trip_params
-      params.require(:trip).permit(:name, :image_url, :short_description, :long_description, :rating)
+      params.require(:trip).permit(:name, :image_url, :short_description, :long_description, :rating,
+                                   *Trip::ROUTE_ATTRIBUTES)
     end
   end
 end

@@ -137,5 +137,33 @@ RSpec.describe Trip, type: :model do
 
       expect(Trip.order_by("rating_desc").pluck(:rating)).to eq([5, 4, 3])
     end
+
+    describe "route" do
+      let(:attributes) do
+        { name: "Trip Name", image_url: "https://example.com/photo.jpg",
+          short_description: "A short description", long_description: "A longer description", rating: 4 }
+      end
+      let(:route) do
+        { start_latitude: 42.6977, start_longitude: 23.3219, end_latitude: 42.1354, end_longitude: 24.7453 }
+      end
+
+      it "is valid with a start and an end point" do
+        expect(Trip.new(attributes.merge(route))).to be_valid
+      end
+
+      it "is invalid when only part of the route is given" do
+        trip = Trip.new(attributes.merge(route.except(:end_longitude)))
+
+        expect(trip).to be_invalid
+        expect(trip.errors[:end_longitude]).to eq(["is required when the trip has a route"])
+      end
+
+      it "is invalid with coordinates out of range" do
+        trip = Trip.new(attributes.merge(route, start_latitude: 91, end_longitude: -181))
+
+        expect(trip).to be_invalid
+        expect(trip.errors.attribute_names).to contain_exactly(:start_latitude, :end_longitude)
+      end
+    end
   end
 end

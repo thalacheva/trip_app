@@ -149,6 +149,28 @@ RSpec.describe "Api::V1::Trips", type: :request do
       expect(body["rating"]).to eq(attrs[:rating])
     end
 
+    it "creates a trip with a route" do
+      route = { start_latitude: 42.6977, start_longitude: 23.3219, end_latitude: 42.1354, end_longitude: 24.7453 }
+
+      post "/api/v1/trips", params: { trip: valid_trip_attributes(route) }, as: :json
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include(route.stringify_keys)
+
+      get "/api/v1/trips"
+
+      expect(response.parsed_body["data"].first).to include(route.stringify_keys)
+    end
+
+    it "rejects a route with a missing point" do
+      post "/api/v1/trips",
+           params: { trip: valid_trip_attributes(start_latitude: 42.6977, start_longitude: 23.3219) },
+           as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["errors"].keys).to contain_exactly("end_latitude", "end_longitude")
+    end
+
     it "returns validation errors with 422" do
       post "/api/v1/trips",
            params: { trip: valid_trip_attributes(name: "", rating: 99, image_url: "not a url") },

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { nearestCampsites } from "./api.js";
+import { listTrips, nearestCampsites, roadRoute } from "./api.js";
 import CampsiteMap from "./CampsiteMap.jsx";
-import { formatDistance } from "./format.js";
+import { formatDistance, formatDuration } from "./format.js";
 import FieldErrors from "./FieldErrors.jsx";
 
 // Grand Canyon Village, so the seeded campsites give results straight away.
@@ -13,6 +13,13 @@ export default function Campsites() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [locationMessage, setLocationMessage] = useState("");
+  const [trips, setTrips] = useState(NO_TRIPS);
+  const [selectedTripId, setSelectedTripId] = useState("");
+  // The road route of the selected trip: { tripId, line, meters, seconds } or { tripId, failed: true }.
+  const [route, setRoute] = useState(null);
+
+  const selectedTrip = trips.find((trip) => trip.id === Number(selectedTripId)) ?? null;
+  const selectedRoute = route?.tripId === selectedTrip?.id ? route : null;
 
   const update = (key) => (event) => setForm({ ...form, [key]: event.target.value });
 
@@ -31,7 +38,30 @@ export default function Campsites() {
 
   useEffect(() => {
     search(INITIAL);
+    listTrips({ per_page: 100 })
+      .then((json) => setTrips(json.data.filter((trip) => trip.start_latitude != null)))
+      .catch(setError);
   }, []);
+
+  // Selecting a trip searches around its destination and loads its road route.
+  const selectTrip = (id) => {
+    setSelectedTripId(String(id));
+    const trip = trips.find((candidate) => candidate.id === Number(id));
+    if (!trip) return;
+
+    const next = {
+      ...form,
+      lat: String(trip.end_latitude),
+      lng: String(trip.end_longitude),
+      radius_km: form.radius_km || TRIP_RADIUS_KM,
+    };
+    setForm(next);
+    search(next);
+
+    roadRoute(trip)
+      .then((found) => setRoute({ tripId: trip.id, ...found }))
+      .catch(() => setRoute({ tripId: trip.id, failed: true }));
+  };
 
   const submit = (event) => {
     event.preventDefault();
@@ -61,6 +91,28 @@ export default function Campsites() {
 
   return (
     <section>
+      <div className="toolbar">
+        <label>
+          Trip
+          <select value={selectedTripId} onChange={(event) => selectTrip(event.target.value)}>
+            <option value="">Choose a trip to see its route</option>
+            {trips.map((trip) => (
+              <option key={trip.id} value={trip.id}>
+                {trip.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {selectedRoute?.line && (
+          <p className="muted route-summary">
+            {formatDistance(selectedRoute.meters)} by road · about {formatDuration(selectedRoute.seconds)}
+          </p>
+        )}
+        {selectedRoute?.failed && (
+          <p className="muted route-summary">Road route unavailable. Showing a straight line instead.</p>
+        )}
+      </div>
+
       <form className="toolbar" onSubmit={submit}>
         <label>
           Latitude
@@ -84,7 +136,7 @@ export default function Campsites() {
         </button>
       </form>
 
-      <p className="muted hint">Click the map to search around that point.</p>
+      <p className="muted hint">Blue rings are trip destinations: click one to see its route. Click anywhere else on the map to search around that point.</p>
       {locationMessage && <p className="muted">{locationMessage}</p>}
       <FieldErrors error={error} />
 
@@ -92,7 +144,11 @@ export default function Campsites() {
         origin={result?.origin ?? { lat: Number(INITIAL.lat), lng: Number(INITIAL.lng) }}
         radiusKm={result?.radiusKm ?? 0}
         campsites={result?.campsites ?? NO_CAMPSITES}
+        trips={trips}
+        selectedTrip={selectedTrip}
+        routeLine={selectedRoute?.line ?? null}
         onPick={searchAt}
+        onSelectTrip={selectTrip}
       />
 
       {result && result.campsites.length === 0 && (
@@ -140,5 +196,9 @@ export default function Campsites() {
   );
 }
 
-// A stable empty list, so the map is not redrawn on every render before the first search.
+// Stable empty lists, so the map is not redrawn on every render before the data arrives.
 const NO_CAMPSITES = [];
+const NO_TRIPS = [];
+
+// Radius used when a trip is selected and no radius has been entered.
+const TRIP_RADIUS_KM = "100";

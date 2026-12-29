@@ -1,4 +1,4 @@
-\restrict 60Axbg3GJaj3E4tn8JMRvadhk06sE9w8eJz6usFlYjsPKchqkhitBUZuC7SyMii
+\restrict pxd8oHLLtho3mQOvhDH0YtTxo8abOeHWMA1I3QSnsI8YiMktbS6Pq7EF60nTgbw
 
 -- Dumped from database version 18.7 (Homebrew)
 -- Dumped by pg_dump version 18.7 (Homebrew)
@@ -104,7 +104,14 @@ CREATE TABLE public.trips (
     rating integer NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    CONSTRAINT rating_range CHECK (((rating >= 1) AND (rating <= 5)))
+    start_latitude double precision,
+    start_longitude double precision,
+    end_latitude double precision,
+    end_longitude double precision,
+    CONSTRAINT rating_range CHECK (((rating >= 1) AND (rating <= 5))),
+    CONSTRAINT trips_latitude_range CHECK ((((start_latitude >= ('-90'::integer)::double precision) AND (start_latitude <= (90)::double precision)) AND ((end_latitude >= ('-90'::integer)::double precision) AND (end_latitude <= (90)::double precision)))),
+    CONSTRAINT trips_longitude_range CHECK ((((start_longitude >= ('-180'::integer)::double precision) AND (start_longitude <= (180)::double precision)) AND ((end_longitude >= ('-180'::integer)::double precision) AND (end_longitude <= (180)::double precision)))),
+    CONSTRAINT trips_route_complete CHECK ((num_nulls(start_latitude, start_longitude, end_latitude, end_longitude) = ANY (ARRAY[0, 4])))
 );
 
 
@@ -198,11 +205,12 @@ CREATE INDEX index_trips_on_rating ON public.trips USING btree (rating);
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 60Axbg3GJaj3E4tn8JMRvadhk06sE9w8eJz6usFlYjsPKchqkhitBUZuC7SyMii
+\unrestrict pxd8oHLLtho3mQOvhDH0YtTxo8abOeHWMA1I3QSnsI8YiMktbS6Pq7EF60nTgbw
 
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261229140000'),
 ('20261229120000'),
 ('20261229100000'),
 ('20260323151459');
